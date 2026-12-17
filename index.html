@@ -1676,7 +1676,7 @@ label.chk{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-weight:5
       </div>
 
       <!-- Meine -->
-      <div class="panel" id="pMeine"><div class="box"><h3>Meine Unterkünfte</h3><div class="list" id="myList"></div></div><div class="box" id="usageBox" style="margin-top:14px"><h3>🎙️ Sprachassistent</h3><div id="usageIn" class="muted">Verbrauch wird geladen …</div></div></div>
+      <div class="panel" id="pMeine"><div class="box" style="background:#e7f2f6;border:1.5px solid #cfe3ea;margin-bottom:14px"><h3>📲 Vermieter-App fürs Handy</h3><p class="muted" style="margin:0 0 10px">Texte per Sprache, Fotos aus der Galerie, Preise, Belegung und Angebote – direkt am Handy, auch offline. Änderungen erscheinen automatisch im Portal und auf Ihrer Website.</p><a class="btn" href="https://ruegenwebdesign.de/app.html">Vermieter-App öffnen</a></div><div class="box"><h3>Meine Unterkünfte</h3><div class="list" id="myList"></div></div><div class="box" id="usageBox" style="margin-top:14px"><h3>🎙️ Sprachassistent</h3><div id="usageIn" class="muted">Verbrauch wird geladen …</div></div></div>
       <!-- Anfragen -->
       <div class="panel" id="pAnfragen"><div class="box"><h3>Anfragen von Gästen</h3><div id="inqList" class="list"></div></div></div>
       <!-- Buchung -->
@@ -2071,7 +2071,7 @@ function openWish(){var ul=$("wishList"),a=WISH.map(LI).filter(Boolean);
 function card(l,extra){var p=abPreis(l);
   return'<div class="card" onclick="openDetail(\''+l.id+'\')"><div class="ph"><img loading="lazy" src="'+fsrc(l.fotos[0])+'" alt="'+esc(l.name)+'">'+
   '<button class="heart" onclick="toggleWish(\''+l.id+'\',event)" aria-label="Merken">'+(WISH.indexOf(l.id)>=0?"♥":"♡")+'</button>'+(l.badge?'<span class="badge">'+esc(l.badge)+'</span>':'')+'</div>'+
-  '<div class="bd"><div class="ort2">'+esc(l.ort)+'</div><h3>'+esc(l.name)+'</h3><div class="typ">'+esc(l.typ||"")+'</div>'+(extra||"")+
+  '<div class="bd"><div class="ort2">'+esc(l.ort)+'</div><h3>'+esc(l.name)+'</h3><div class="typ">'+esc(l.typ||"")+'</div>'+(extra||"")+(aktOf(l)?'<div style="margin:6px 0 2px;background:#fdf1d8;color:#7a5410;border-radius:8px;padding:4px 8px;font-size:.82rem;font-weight:600">📣 '+esc(aktOf(l).text)+'</div>':'')+
   '<div class="meta"><span>'+(l.qm?l.qm+" m² · ":"")+'bis '+l.max+' Pers.</span><span class="preis">'+(p?'<small>ab</small> '+p+' €<small>/Nacht</small>':'auf Anfrage')+'</span></div></div></div>'}
 function renderRows(){
   $("rowFewo").innerHTML=LIST.filter(function(l){return l.art!=="haus"}).map(function(l){return card(l)}).join("");
@@ -2151,8 +2151,10 @@ function dockDetail(inline){var sh=document.querySelector("#mDetail .sheet")||do
   if(inline&&slot){if(sh.parentNode!==slot)slot.appendChild(sh);sh.classList.add("inline")}else{var m=$("mDetail");if(sh.parentNode!==m)m.appendChild(sh);sh.classList.remove("inline")}}
 function exInline(){if(!$("exSlot")||!LI("dv3"))return;dockDetail(true);fillDetail("dv3")}
 function openDetail(id){dockDetail(false);fillDetail(id);openM("mDetail")}
+function aktOf(l){var a=l&&l.angebot,h=new Date().toISOString().slice(0,10);return a&&a.text&&(!a.bis||a.bis>=h)?a:null}
 function fillDetail(id){
   var l=LI(id);if(!l)return;CUR=l;GI=0;var v=vOf(l),p=l.preise||{};
+  (function(){var g=$("dGal"),e=$("dAkt");if(!e&&g){e=document.createElement("div");e.id="dAkt";e.style.cssText="background:#e2a03f;color:#1d2a33;font-weight:600;padding:10px 14px;border-radius:12px;margin:0 0 10px";g.parentNode.insertBefore(e,g)}if(e){var a=aktOf(l);e.style.display=a?"":"none";e.textContent=a?"📣 "+a.text+(a.bis?" (bis "+a.bis.split("-").reverse().join(".")+")":""):""}})();
   $("dGal").innerHTML=l.fotos.map(function(f,i){return'<img src="'+fsrc(f)+'" alt="'+esc(capOf(l,i))+'"'+(i?"":' class="on"')+'>'}).join("")+'<button class="nv l" onclick="gal(-1)" aria-label="Zurück">‹</button><button class="nv r" onclick="gal(1)" aria-label="Weiter">›</button><div class="cap" id="gCap"></div>';
   gal(0);
   var S=SEARCH||curSearch();
@@ -3069,7 +3071,7 @@ function loadPortal(){
   if(SESSION)VERMIETER[SESSION.vid]=VERMIETER[SESSION.vid]||{id:SESSION.vid,nr:SESSION.nr,firma:SESSION.name,anrede:SESSION.name,email:SESSION.email};
   loadPortal().then(function(){renderOrte();renderRows();renderIdeas();initMap();renderUnits();loadDBuchung();refineSeed();
     var h=location.hash;
-    if(SITE==="gast"){if(h==="#vermieter-login"||h==="#entwurf")return geheZu(PORTAL.vmUrl,h);showGast();urlSuche();return}
+    if(SITE==="gast"){if(h==="#vermieter-login"||h==="#entwurf")return geheZu(PORTAL.vmUrl,h);showGast();urlSuche();if(/^#objekt=/.test(h)){var oid=decodeURIComponent(h.slice(8));if(LI(oid))setTimeout(function(){openDetail(oid)},300)}return}
     if(SITE==="vm"){document.title="Rügen Webdesign – Websites & Buchungsportal für Vermieter auf Rügen";if(h==="#gaeste"||h==="#unterkuenfte"||h==="#karte")return geheZu(PORTAL.gastUrl,h);
       if(h==="#vermieter-login")showLogin();else if(h==="#entwurf")startDraft();else showVm();return}
     if(urlSuche())return;
